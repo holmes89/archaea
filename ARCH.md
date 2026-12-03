@@ -62,6 +62,10 @@ Takes a `*Conn` at construction time, derives the topic name from the Go type (`
 
 Creates its own independent `kgo.Client` (not shared with the producer). Topic name derivation follows the same convention as the producer. If no consumer group ID is supplied, a fresh UUID is generated, which means the consumer always starts from the beginning of the topic (`kgo.NewOffset().AtStart()`). Two goroutines are started: a poll loop (`read()`) that pushes raw `*kgo.Record` values onto an internal channel, and a conversion loop that runs the caller-supplied `convertor` function and pushes typed values onto the `out` channel.
 
+### `testutil.SetupPostgres`
+
+Integration-test helper used from a consumer's `TestMain`. By default it starts a `postgres:16-alpine` container with dockertest and returns a DSN (without `postgres://`) and a cleanup that purges the container. When `TEST_POSTGRES_URL` is set, it starts nothing: it creates a new database named after `dbName` with a random suffix on that server, and cleanup drops it (`WITH (FORCE)`). CI that runs Postgres as a service and gives tests no Docker socket (Woodpecker) sets this variable.
+
 ## Data Flow
 
 ### Inbound (Kafka → Service → Repository)
